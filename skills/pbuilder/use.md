@@ -40,7 +40,7 @@ Three states let an inputless, or under-specified, `execute` skip straight past 
 
 `builder execute --dry-run <collection>:<schematic>` is the harmless trial run: it runs the factory, prints the plan of what it would write, attaches a `warn_dry_run` warning, and writes nothing to the workspace — not even `node_modules`. It never creates or repoints the `node_modules/@pbuilder/sdk` link; when a stale link that points at another SDK sits on the schematic's resolution path, the dry run is refused with `execute_dry_run_sdk_link_stale` (exit 4) — run without `--dry-run` to repoint the link, or delete it and dry-run again. Reading schema.json first (Step 0) is still the way to know the full input set; a dry run shows what one set of inputs would write.
 
-Not every execute diagnostic is fatal: `warn_schemaless` (above) and `warn_sdk_root_group_writable` — a directory above the configured `sdk.root` that only its group can write to — are both Warning-kind. Execution proceeds either way; the message states its own remedy, since a warning renders no separate `Fix:` line.
+Not every execute diagnostic is fatal: `warn_schemaless` (above) is Warning-kind. Execution proceeds; the message states its own remedy, since a warning renders no separate `Fix:` line. A directory above an SDK root outside the workspace that its group or other users can write to is not a warning: execute refuses it with `sdk_ancestor_world_writable`, unless every user can write to it and it carries the sticky bit, as `/tmp` does.
 
 ## When a run fails
 
