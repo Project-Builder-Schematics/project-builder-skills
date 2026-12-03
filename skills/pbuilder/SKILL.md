@@ -22,11 +22,11 @@ If no row matches, you do not need this skill.
 These commands work today: `builder init`, `builder new schematic <name>`, `builder new collection <name>`,
 `builder execute <collection>:<schematic> --<input>=<value>`, `builder info [<collection>[:<schematic>]]`,
 `builder describe <collection>:<schematic>` (create.md), `builder selection shortlist --job <job>` and `builder selection dry-run <collection>:<schematic>` (choose.md),
-and `builder validate [<collection>:<schematic>]`, which Dry-Runs a schematic and exits 6 on an evaluation's
-`error` finding or a generator's drift. Everything else in `--help` (`add`, `sync`, `remove`) is a stub that exits not-implemented.
-Run `builder execute` STANDALONE, one per shell call, never in a for-loop,
-pipe or `&&` chain (use.md says why). `--dry-run`
-prints the plan and writes nothing; without it, every execute writes for real.
+`builder validate [<collection>:<schematic>]`, which Dry-Runs a schematic and exits 6 on an evaluation's
+`error` finding or a generator's drift, and `builder sync`, which resolves the Manifest's libraries and
+dialects and writes the Lock. The other commands in `--help` (`add`, `remove`) are stubs that exit not-implemented.
+Run `builder execute` STANDALONE, one per shell call, never in a for-loop, pipe or `&&` chain
+(use.md says why). `--dry-run` prints the plan and writes nothing; without it, every execute writes for real.
 
 These four files are installed by `builder init` or `npx skills add`: do not hand-edit them,
 a reinstall replaces them; put project-specific guidance in AGENTS.md instead.
