@@ -59,7 +59,7 @@ When you drop one, record a Mismatch with the declared Job, the inputs used and 
 | Some Jobs are covered | `partial` | Run the covered part as `select` or `compose`. Each Job left over is a Gap. |
 | No Job is covered | `no-match` | Every Job is a Gap. |
 
-A Gap is `extend` when a Candidate's Plan fulfils its Job only partly, `create` when the same shape has been written by hand three times (see create.md), and `manual` otherwise. When a Gap is both `extend` and `create`, `extend` wins. A Gap you do not create is a sighting of its pattern: record it as create.md says. Tell the user each Gap and its kind.
+A Gap is `extend` when a Candidate's Plan fulfils its Job only partly, `create` when its Pattern in `.project-builder/patterns/` has three sightings (see create.md), and `manual` otherwise. When a Gap is both `extend` and `create`, `extend` wins. A Gap you do not create is a sighting of its Pattern: record it as create.md says. Tell the user each Gap and its kind.
 
 ## 7. Run
 

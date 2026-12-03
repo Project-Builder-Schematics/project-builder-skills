@@ -4,15 +4,34 @@
 
 ## Should you?
 
-**The threshold**: does this exact shape already repeat somewhere else in this codebase, or are you about to hand-write it again? If yes, create a schematic: codifying it now pays for itself the next time the shape repeats. If the task is bespoke, with nothing else in the codebase like it and nothing that will be, hand-write it instead. A schematic only pays for itself once code stops being unique.
+A schematic automates code that already works, and only once its shape has repeated: by hand the first time, record a Pattern the second time, create the schematic the third time. A shape you write for the first time cannot show which parts vary, so a schematic built from it fixes your guess in place.
+
+Patterns live in the workspace under `.project-builder/patterns/`, committed with the code, one folder per Pattern named after its Job in lowercase words joined by hyphens (`expose-an-endpoint`). Each file in the folder is one sighting: one place where the shape was written. Before you hand-write code that may be a pattern, look there and in the codebase:
+
+1. When nothing else in the codebase has this shape, write it by hand, make it work, and record nothing.
+2. Otherwise, record a sighting for each occurrence not recorded yet, including the one you are about to write. Then count the files in the Pattern's folder.
+3. Fewer than three sightings: write it by hand.
+4. Three or more sightings: create the schematic from them (below). When the existing code does not work yet, make it work first.
+
+### Recording a sighting
+
+A sighting is a Markdown file with three lines:
+
+```
+Job: expose an endpoint
+Files: src/routes/users.ts, src/routes/users.test.ts
+Inputs: resource (plural path segment, such as users); method (GET or POST)
+```
+
+`Files` lists where this occurrence lives. `Inputs` names the parts that would vary between occurrences, each with what it means: they become the schematic's inputs. Name the file by the hash of its content: write it, run `git hash-object <file>`, and rename it to the first 12 characters of the hash plus `.md`. The same sighting recorded twice then gives the same file, and two branches that record different sightings never conflict. Never edit or delete a sighting; when the schematic exists, its folder stays as the record of why.
 
 ### Example: a one-off fix
 
-You need to correct a single typo in one file, once. Nothing else in the codebase shares this shape, and nothing will need it again. **The answer: do not create a schematic.** The cost of authoring, testing and maintaining it would never be recovered.
+You need to correct a single typo in one file, once. Nothing else in the codebase shares this shape. **Write it by hand and record nothing.**
 
-### Example: a repeating pattern
+### Example: the third endpoint
 
-You're about to hand-write the third REST endpoint that follows the exact same handler + route + test shape the last two already used. **The answer: create a schematic.** Codifying the shape now saves every write after this one.
+You're about to hand-write a REST endpoint with the same handler + route + test shape as two others, and `.project-builder/patterns/expose-an-endpoint/` holds their two sightings. Record the third sighting. **The Pattern now has three: create the schematic**, with the inputs the sightings name.
 
 ## Where the facts live
 
