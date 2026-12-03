@@ -77,7 +77,7 @@ The Shortlist lists only generators; `builder execute` refuses `setup`, `teardow
 
 ## Reaching a collection outside this working directory
 
-Every command here takes `--manifest <path>` (or `BUILDER_MANIFEST`, which the flag overrides) to read collections from another directory, such as the main checkout of a worktree. That needs this working directory's `@pbuilder/sdk` at 0.3.1 or later in a real, non-symlinked `node_modules`, and NO `@pbuilder/sdk` in the named directory or any directory above it (see use.md).
+Every command here takes `--manifest <path>` (or `BUILDER_MANIFEST`, which the flag overrides) to read collections from another directory, such as the main checkout of a worktree. `builder execute --help` lists what it requires of both directories.
 
 ## Fallback: a CLI without `builder selection`
 
