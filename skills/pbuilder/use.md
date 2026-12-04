@@ -74,6 +74,21 @@ The exit code names the family of the failure:
 
 Two consecutive failures with the SAME error code mean stop and report. Do not attempt a third identical retry.
 
+### Report a Project Builder bug
+
+Tell the user first. File an issue only when the user agrees, and only for a fault in Project Builder itself: exit code 1, two identical failures with a correct invocation, or a message or document that contradicts what happens. A wrong input or a fault in this project's own schematic is not one.
+
+1. Collect: `builder --version`; the SDK version, from `version` in `node_modules/@pbuilder/sdk/package.json` or in the directory `sdk.root` names; the OS name, version and architecture (`sw_vers -productVersion` and `uname -m` on macOS, `/etc/os-release` and `uname -m` on Linux, `ver` on Windows); `node --version` and `bun --version` when installed; the exact command; the full error output with its code; the steps that reproduce it from a clean state; what you expected.
+2. Remove what is private: the issue is public. Replace the home directory with `~` and drop project or company names, source code and secrets.
+3. Show the user the draft and wait for approval.
+4. Write the body under these headings, which match the issue form: `### Area` (CLI, SDK or Documentation), `### What happened`, `### Command`, `### Error output`, `### Steps to reproduce`, `### Expected behavior`, `### builder version`, `### SDK version`, `### Operating system`, `### Runtime`, `### Schematic` (`collection:schematic`, if any), `### Agent`. Then send it:
+
+```
+gh issue create -R Project-Builder-Schematics/project-builder-feedback --type Bug --label triage --title "<error code>: <one line>" --body-file <draft>
+```
+
+Without `gh`, or when `gh auth status` fails, give the user the draft and the form at https://github.com/Project-Builder-Schematics/project-builder-feedback/issues/new?template=bug.yml instead.
+
 ## Which binary is which
 
 The CLI binary is `builder`. `pbuilder-codegen` is the SDK's separate binary, run when a schematic is authored or its schema is regenerated (see create.md); you do not invoke it in normal use. There is no `pbuilder` command.

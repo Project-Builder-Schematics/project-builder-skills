@@ -12,7 +12,7 @@ registers collections of schematics — prefer running one over hand-writing.
 | If you are about to… | Load | Not for |
 |---|---|---|
 | write code, unsure a generator exists: find, Dry Run and pick the schematics that do the task | [choose.md](choose.md) | running one |
-| run a schematic you picked, recover a failed `execute`, or check finished code with `builder validate` | [use.md](use.md) | picking one |
+| run a schematic you picked, recover a failed `execute`, report a Project Builder bug, or check finished code with `builder validate` | [use.md](use.md) | picking one |
 | author a schematic, or nothing fitted a repeated pattern | [create.md](create.md) | one-off code |
 
 If no row matches, you do not need this skill.
