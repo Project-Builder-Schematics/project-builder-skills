@@ -109,7 +109,7 @@ When `builder info` warns that the schematic you just ran is never selectable, r
 
 ## Check the code with `builder validate`
 
-After you write or generate code, run `builder validate` with no argument. It runs every evaluation schematic of the manifest in a Dry Run, writes nothing, and reports what each one found. Run it standalone, like `execute`. `builder validate --help` covers naming one evaluation and narrowing what it reads.
+After you write or generate code, run `builder validate` with no argument. It runs every evaluator of the manifest in a Dry Run, writes nothing, and reports what each one found. Run it standalone, like `execute`. `builder validate --help` covers naming one evaluation and narrowing what it reads.
 
 Each finding is one line:
 
