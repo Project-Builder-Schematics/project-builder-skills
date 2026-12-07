@@ -138,3 +138,7 @@ expect(result.tree.get("src/greeting.ts")).toBe("hello");
 expect(result.tree.has("existing.txt")).toBe(false);
 expect([...result.tree.keys()]).toEqual(["src/greeting.ts"]);
 ```
+
+## Publishing a library
+
+A library is an npm package of collections that other workspaces run with `builder execute <lib>:<schematic>`. Scaffold one with `builder init --publishable`. Declare `@pbuilder/sdk` ONLY as a peer dependency: the consumer's Lock pins the SDK, and `builder sync` refuses with `sync_library_own_sdk` a library that brings its own copy, by `dependencies` or through a transitive dependency.

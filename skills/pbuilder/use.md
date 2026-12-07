@@ -22,6 +22,17 @@ builder execute <collection>:<schematic> --<name>=<value> [--<name>=<value> ...]
 
 `builder execute` never prompts: it runs with what you gave it, or it fails and names what is missing. Never pass `--interactive` yourself. It asks a person at a terminal for missing inputs; give every input as a flag instead.
 
+## A library's schematic
+
+A schematic from an npm library is addressed like a local one:
+
+- `builder execute <lib>:<schematic>` runs it from the library's default collection; `<lib>/<collection>:<schematic>` names another collection. `<lib>/default` is not an address.
+- An external's alias stands in for the package name: `<alias>/<collection>:<schematic>`.
+- The library must be in the Manifest's `externals` and pinned by `builder sync` first. A declared library that is not installed fails `execute_collection_not_found`: run `builder sync`.
+- A bare name is searched in `settings.schematicCollections` order; when several match, the first wins and `warn_schematic_shadowed` names the others.
+- A library schematic runs on the SDK its Lock pins, so the workspace needs no SDK for it. `warn_sdk_root_library_pinned` says `--sdk-root` or `BUILDER_SDK_ROOT` named another root and was not used.
+- Inside a library, an `invoke` resolves against the library's own Manifest and must be qualified. JSON-RPC `-32002`: the target is undeclared or not installed, and the message names the fix. `-32602`: a bare name was given. `-32008`: the target is private.
+
 ## Run it standalone, one per shell call
 
 Run `builder execute` standalone, **one per shell call**. Never chain it inside `&&`, `;`, a pipe, a loop or a subshell alongside other commands. A compound invocation can hide its own exit code, which breaks the recovery ladder below, and the native engine can die with a system fault inside one (Family 5 below asks about exactly this).
@@ -63,8 +74,8 @@ The "Schematic options" table shown alongside a failure lists the values **you p
 The exit code names the family of the failure:
 
 - **2** (yours): a missing-inputs failure names ALL missing inputs at once; do not fix one and re-run repeatedly. An invalid-value failure means re-read schema.json; do not guess-iterate.
-- **3** (config): a workspace configuration problem. For a resolution failure, Did you mean lists the collections and schematics actually registered. Other codes name the workspace file to repair by hand; apply the `Fix:` line, then re-run.
-- **4** (SDK): apply the `Fix:` line, or the `Note:` for this project's package manager. This family only surfaces after your inputs validated.
+- **3** (config): a workspace configuration problem. For a resolution failure, Did you mean lists the collections and schematics actually registered. A library that is declared but not installed fails `execute_collection_not_found`: run `builder sync`, then re-run. Other codes name the workspace file to repair by hand; apply the `Fix:` line, then re-run.
+- **4** (SDK): apply the `Fix:` line, or the `Note:` for this project's package manager. This family only surfaces after your inputs validated. A library schematic does not use the workspace SDK: it runs on the SDK its Lock pins, so look at `builder sync`, not the workspace install.
 - **5** (engine): re-run once, first checking the invocation was not inside a compound shell command (see "Run it standalone" above).
 - **6** (findings): `builder validate` found a problem; see the last section.
 - **130** (cancelled): someone pressed Ctrl-C; no remedy needed.

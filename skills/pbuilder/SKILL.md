@@ -24,7 +24,7 @@ These commands work today: `builder init`, `builder new schematic <name>`, `buil
 `builder describe <collection>:<schematic>` (create.md), `builder selection shortlist --job <job>` and `builder selection dry-run <collection>:<schematic>` (choose.md),
 `builder validate [<collection>:<schematic>]`, which Dry-Runs a schematic and exits 6 on an evaluation's
 `error` finding or a generator's drift, and `builder sync`, which resolves the Manifest's libraries and
-dialects and writes the Lock. The other commands in `--help` (`add`, `remove`) are stubs that exit not-implemented.
+dialects and writes the Lock. A library's schematic runs as `builder execute <lib>:<schematic>` after `builder sync` pins it (use.md). The other commands in `--help` (`add`, `remove`) are stubs that exit not-implemented.
 Run `builder execute` STANDALONE, one per shell call, never in a for-loop, pipe or `&&` chain
 (use.md says why). `--dry-run` prints the plan and writes nothing; without it, every execute writes for real.
 
