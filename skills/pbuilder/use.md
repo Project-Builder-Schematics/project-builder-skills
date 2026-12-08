@@ -52,11 +52,10 @@ A blind run, invoking with no schematic flags at all, reveals **only missing REQ
 
 ## When execute runs for real anyway
 
-Three states let an inputless or under-specified `execute` skip past input validation and run the schematic's factory for real, reporting no missing inputs at all:
+Two states let an inputless or under-specified `execute` skip past input validation and run the schematic's factory for real, reporting no missing inputs at all:
 
 1. **No `schema.json` present.** The run carries the warning `warn_schemaless` and validates no input. The warning gives no remedy: when the schematic should take inputs, it needs a `schema.json` (see create.md).
-2. **Every required input carries a `default`.** Nothing is left to be missing.
-3. **No property is marked `required`.** Same effect, opposite cause.
+2. **Every input carries a `default` or says `required: false`.** Nothing is left to be missing. An input without a `required` key is required (A-161).
 
 `builder execute --dry-run <collection>:<schematic>` is the harmless trial run: it prints the plan of what it would write and writes nothing. A dry run shows what one set of inputs would write; it does not tell you the full input set, so Step 0 still comes first.
 

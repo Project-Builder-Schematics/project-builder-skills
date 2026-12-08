@@ -75,7 +75,7 @@ schematics/<name>/
 - Types: `string` | `number` | `boolean` | `enum`. **`label` is REQUIRED on every property**: codegen fails without it.
 - An `enum` property lists its values under `choices`. Never declare `enum` alone: the CLI rejects it.
 - Avoid `list` in typed schematics: the CLI accepts it, but codegen rejects it.
-- `required` omitted means the generated field is NON-optional; only `required: false` makes it optional. A field with a `default` should also set `required: false`.
+- `required` omitted means the input is required: execute fails naming it when no value is given. Only `required: false` makes it optional. A `default` satisfies an input on its own; it needs no `required: false`. In the generated Input type a property is optional only for `required: false` with no default; a parent's typed `invoke` may leave out any input with a default or `required: false`.
 - `sensitive: true` masks the value in CLI output and the JSON envelope.
 
 ## Factory contract
