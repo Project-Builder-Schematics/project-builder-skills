@@ -43,7 +43,9 @@ This guide holds the rules that fail silently or late. The rest is documented wh
 
 ## The first-run loop
 
-1. **Scaffold**: `builder new schematic <name> --title "<one line>" --job "<verb plus object>"` creates `factory.ts` and `schema.json`, registers the schematic, and generates `schema.generated.ts` once. Pass one `--job` per thing the schematic does, each a verb plus an object (`--job "expose a REST endpoint"`). `builder new schematic --help` covers the other flags: another collection, an evaluator, keywords and description.
+1. **Scaffold**: `builder new schematic <name> --title "<one line>" --job "<verb plus object>"` creates `factory.ts` and `schema.json`, registers the schematic, and generates `schema.generated.ts` once. Pass one `--job` per thing the schematic does, each a verb plus an object (`--job "expose a REST endpoint"`). `builder new schematic --help` covers the other flags: another collection, keywords and description.
+
+   To author an evaluation, a schematic whose factory returns Findings for `builder validate`, pass `--role=evaluation` (the default is `generator`; `setup` and `teardown` are refused, `builder new collection --publishable` writes them). An evaluation takes no `--title`, `--job` or `--keyword`, and its types come from `pbuilder-codegen --project`, which the command runs for you.
 2. **Check how it will be chosen**: the title, Jobs, keywords and description are what a future agent selects the schematic by. `builder info <collection>:<schematic>` shows them and whether the schematic is selectable. Make the Jobs say when an agent should choose it; `builder describe` changes them later.
 3. **Edit `schema.json`**: declare the schematic's real inputs, following the rules below.
 4. **Regenerate `schema.generated.ts`**: see the next section.

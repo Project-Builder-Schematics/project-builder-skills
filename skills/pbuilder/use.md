@@ -28,10 +28,19 @@ A schematic from an npm library is addressed like a local one:
 
 - `builder execute <lib>:<schematic>` runs it from the library's default collection; `<lib>/<collection>:<schematic>` names another collection. `<lib>/default` is not an address.
 - An external's alias stands in for the package name: `<alias>/<collection>:<schematic>`.
-- The library must be in the Manifest's `externals` and pinned by `builder sync` first. A declared library that is not installed fails `execute_collection_not_found`: run `builder sync`.
+- The library must be in the Manifest's `externals` and pinned by `builder sync` first. `builder add <library>[@<version or range>]` declares it and syncs in one step (the version is stored as typed; with none, the highest stable one, exactly); `builder remove <library>` undoes it. `add` on an already-declared library with another version fails: edit the Manifest and run `builder sync`, or pass `--force` to overwrite the declaration with the version as typed. Both put the Manifest back when the sync fails. A declared library that is not installed fails `execute_collection_not_found`: run `builder sync`.
+- A local collection may carry one `alias` in `project-builder.json` (`{"path": "./web/collection.json", "alias": "app"}`). It stands for the collection's name wherever the name is accepted (`app:page` runs `web:page`), and `<library>/<alias>:<schematic>` addresses it once the collection is published in a library. The collection `default` takes no alias; a duplicate is refused naming it.
 - A bare name is searched in `settings.schematicCollections` order; when several match, the first wins and `warn_schematic_shadowed` names the others.
 - A library schematic runs on the SDK its Lock pins, so the workspace needs no SDK for it. `warn_sdk_root_library_pinned` says `--sdk-root` or `BUILDER_SDK_ROOT` named another root and was not used.
 - Inside a library, an `invoke` resolves against the library's own Manifest and must be qualified. JSON-RPC `-32002`: the target is undeclared or not installed, and the message names the fix. `-32602`: a bare name was given. `-32008`: the target is private.
+
+### Running a library once with `--fetch`
+
+`builder execute --fetch <lib>[@<version or range>]:<schematic>` (or `<lib>[@...]/<collection>:<schematic>`) runs a library the Manifest does not declare, downloads it for this run only and leaves nothing in the project. `--fetch` goes before the positional. With no version the latest stable one is used.
+
+- `execute_fetch_required` (exit 2): the address names a version but `--fetch` is missing. Add it, or declare the library and run it by name.
+- `execute_fetch_library_required` (exit 2): `--fetch` was given a bare schematic name. Address the library.
+- `execute_fetch_manifest_conflict` (exit 2): `--fetch` cannot run beside a `project-builder.json` in the working directory or `--manifest`. Run from a directory without one, or declare the library with `builder add` and run it by name.
 
 ## Run it standalone, one per shell call
 
@@ -73,8 +82,8 @@ The "Schematic options" table shown alongside a failure lists the values **you p
 
 The exit code names the family of the failure:
 
-- **2** (yours): a missing-inputs failure names ALL missing inputs at once; do not fix one and re-run repeatedly. An invalid-value failure means re-read schema.json; do not guess-iterate.
-- **3** (config): a workspace configuration problem. For a resolution failure, Did you mean lists the collections and schematics actually registered. A library that is declared but not installed fails `execute_collection_not_found`: run `builder sync`, then re-run. Other codes name the workspace file to repair by hand; apply the `Fix:` line, then re-run.
+- **2** (yours): a missing-inputs failure names ALL missing inputs at once; do not fix one and re-run repeatedly. An invalid-value failure means re-read schema.json; do not guess-iterate. `execute_schematic_not_executable`: `execute` runs only generators, never an evaluation, a lifecycle schematic or a `private` one.
+- **3** (config): a workspace configuration problem. For a resolution failure, Did you mean lists the collections and schematics actually registered. A library that is declared but not installed fails `execute_collection_not_found`: run `builder sync`, then re-run. `sync_lock_drift`: the Manifest and the Lock disagree (`execute` and `sync --frozen` both raise it), and nothing ran; run `builder sync`. `sync_setup_pending`: a library's `setup` schematic has not run; run `builder sync`. `sync_setup_failed`: a setup failed and the Lock is unchanged; fix the setup or the library, then re-run `builder sync`. Other codes name the workspace file to repair by hand; apply the `Fix:` line, then re-run.
 - **4** (SDK): apply the `Fix:` line, or the `Note:` for this project's package manager. This family only surfaces after your inputs validated. A library schematic does not use the workspace SDK: it runs on the SDK its Lock pins, so look at `builder sync`, not the workspace install.
 - **5** (engine): re-run once, first checking the invocation was not inside a compound shell command (see "Run it standalone" above).
 - **6** (findings): `builder validate` found a problem; see the last section.
@@ -120,7 +129,7 @@ When `builder info` warns that the schematic you just ran is never selectable, r
 
 ## Check the code with `builder validate`
 
-After you write or generate code, run `builder validate` with no argument. It runs every evaluator of the manifest in a Dry Run, writes nothing, and reports what each one found. Run it standalone, like `execute`. `builder validate --help` covers naming one evaluation and narrowing what it reads.
+After you write or generate code, run `builder validate` with no argument. It runs every evaluator of the manifest and of its installed libraries in a Dry Run, writes nothing, and reports what each one found. It skips `hidden` and `private` evaluators; naming a `private` one fails `execute_schematic_not_executable`. With no evaluator to run it fails `validate_no_evaluators` (exit 3), because a check that ran nothing never passes: add one with `builder new schematic --role=evaluation` or install a library that ships one with `builder add`. Run it standalone, like `execute`. `builder validate --help` covers naming one evaluation and narrowing what it reads.
 
 Each finding is one line:
 
@@ -137,5 +146,9 @@ builder execute --dry-run <fix schematic> --<input>=<value> [...]
 ```
 
 Then run it without `--dry-run`, review what it wrote, and run `builder validate` again until no `error` finding remains. Fix a finding without a fix by hand, and so too when the warning `warn_fix_schematic_unresolved` says this manifest does not register the fix's schematic.
+
+`builder validate <name>:` runs every evaluator of one group: a local collection (`app:`), every collection of a library (`@company/checks:`) or one of them (`@company/checks/forms:`). A name the Manifest does not hold fails `execute_collection_not_found`.
+
+`builder validate --fetch <lib>[@<version or range>][:<schematic>]` checks with the evaluators of a library the Manifest does not declare, downloaded for this run only (`--fetch` goes before the positional); with the library alone it runs all its evaluators. Naming a generator fails `validate_fetch_evaluator_required`: name an evaluator, or the library alone.
 
 Any other `validate_*` error carries its own `Fix:` or `Note:` line. An incomplete check never counts as passed.

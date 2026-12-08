@@ -18,7 +18,7 @@ First, split the Goal into Jobs before searching. A Job is a verb plus an object
 builder selection shortlist --job "<job>" --job "<job>" --output=json
 ```
 
-Pass one `--job` per Job. It reads only what generators declare and needs no SDK. Never read the whole catalog to choose. Read these fields:
+Pass one `--job` per Job. It reads only what generators declare, in the local collections and in the collections of the declared externals the Lock installed, and needs no SDK. A declared external that is not installed fails with a suggestion to run `builder sync`. Never read the whole catalog to choose. Read these fields:
 
 - `candidates`: the generators that cover a Job, most Jobs first, never cut. Each has `name`, `covers`, and `inputs` with each input's description, type, `required`, `default` and `enum`.
 - `rest`: when present, every other selectable generator, with the same fields. Read it when no Candidate fits: a generator declares its Jobs in its own words, so one may do the Job under another phrase. Treat a match as a Candidate.
@@ -73,7 +73,7 @@ Run each `execute` on its own (see use.md). Then write the Gaps: an `extend` Gap
 
 ## Only generators are chosen
 
-The Shortlist lists only generators; `builder execute` refuses `setup`, `teardown` and `evaluation` schematics, so never choose one to generate code. Evaluations run through `builder validate` after you write code (see use.md). Inline entries (under a collection's `schematics` key in `project-builder.json`) are not executable either. Every schematic is named `<collection>:<name>`, for example `default:<name>`.
+The Shortlist lists only generators; `builder execute` refuses `setup`, `teardown`, `evaluation` and `private` schematics, so never choose one to generate code. Evaluations run through `builder validate` after you write code (see use.md). Inline entries (under a collection's `schematics` key in `project-builder.json`) are not executable either. Every schematic is named `<collection>:<name>`, for example `default:<name>`. A collection with an `alias` answers to it too, and `builder info` lists it beside the collection.
 
 ## Reaching a collection outside this working directory
 
