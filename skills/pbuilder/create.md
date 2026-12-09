@@ -90,7 +90,7 @@ schematics/<name>/
 
 - Reach for `scaffold` first whenever you generate more than a couple of files. Its filters fail when they match nothing, while an empty source folder is a silent no-op.
 - **Always pass `options: {}` to `create` when there is nothing to interpolate.** Omitting it in an untyped call site rejects the whole batch.
-- Collisions fail closed: `create`, `rename`, `move`, `copy` and `copyIn` reject an existing destination unless `{force: true}`. `replaceContent` fails when the path does not exist; `remove` of an absent file is not an error.
+- Collisions fail closed: `create`, `rename`, `move`, `copy` and `copyIn` reject an existing destination unless the op declares `{ conflict: "overwrite" }`, which replaces it, or `{ conflict: "keep-existing" }`, which keeps it and skips the write. A path that does not exist yet is written under any strategy. `replaceContent` fails when the path does not exist; `remove` of an absent file is not an error.
 - `find(path).read()` returns `undefined` (absent), `''` (empty) or the content. Branch with strict `=== undefined` / `=== ''`, never `if (!content)`. There is no exists check: `read()` IS the existence check.
 - Generating thousands of files: force a flush with `await find(<any-path>).read()` every ~1,000 scheduled writes.
 - `glob` leaves out the files that `glob.exclude` in `project-builder.json` matches; `find` still reads them.
