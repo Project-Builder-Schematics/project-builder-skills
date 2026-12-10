@@ -124,12 +124,13 @@ Go templates with `{= .field | pipe =}` delimiters and dotted field references. 
 
 ## Testing factories
 
-`runFactoryForTest(factory, input, {seed?, packageDir?})` from `@pbuilder/sdk/testing` runs a factory in memory, without the engine:
+`runFactoryForTest(factory, input, {seed?, packageDir?, render?})` from `@pbuilder/sdk/testing` runs a factory in memory, without the engine:
 
 - `result.tree` is a `Map` (typed `ReadonlyMap<string, string>`) of COMMITTED writes only. Read it with `result.tree.get(path)` and `result.tree.has(path)`, never with object indexing or `Object.keys`. An untouched `seed` entry is absent from the tree, which is how you assert idempotence.
 - `result.error` is the authoring rejection or the factory's own throw, `undefined` on success.
 - Pass `packageDir: import.meta.dir` (never `import.meta.url`) to enable schema validation and anchor package-local files.
 - Tests run under `bun test`. Wire them as a package script (for example `"test:schematics": "bun test schematics"`) and name files `*.test.ts` so the app's own test runner ignores them.
+- `render: true` renders the content and the path template of every `create` the way `builder execute` does, so the test sees the file the factory writes. A render failure rejects the Instruction as `execute` does. Without it the tree holds the templates as written.
 - The test runner accepts some writes that a real `execute` rejects, so execute the schematic once for real before trusting it (step 5 above).
 
 For a factory that writes only `src/greeting.ts` with content `hello` and leaves seeded `existing.txt` unchanged:
