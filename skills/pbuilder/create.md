@@ -13,6 +13,10 @@ Patterns live in the workspace under `.project-builder/patterns/`, committed wit
 3. Fewer than three sightings: write it by hand.
 4. Three or more sightings: create the schematic from them (below). When the existing code does not work yet, make it work first.
 
+### Trying the factory before you scaffold
+
+Once a Pattern reaches three sightings, or whenever you are unsure that a generation idea works, prototype the factory inline before `builder new schematic`: `builder execute --dry-run --inline '<factory.ts source>' --<input>=<value>` previews what it would write, and `builder validate --inline` does the same for a check you plan to author as an evaluation (see use.md). An inline factory is a throwaway: it has no `schema.json`, no `files/` directory, no registration and no selection metadata, so it is no substitute for the schematic. Once it produces what the sightings show, create the schematic from it, and do not keep running the inline copy.
+
 ### Recording a sighting
 
 A sighting is a Markdown file with three lines:

@@ -42,6 +42,33 @@ A schematic from an npm library is addressed like a local one:
 - `execute_fetch_library_required` (exit 2): `--fetch` was given a bare schematic name. Address the library.
 - `execute_fetch_manifest_conflict` (exit 2): `--fetch` cannot run beside a `project-builder.json` in the working directory or `--manifest`. Run from a directory without one, or declare the library with `builder add` and run it by name.
 
+## Trying a factory inline
+
+`builder execute --inline <source>` runs a factory that no collection holds, so you can try it on the project before you create the schematic. `<source>` is the text of a `factory.ts` whose default export is the factory. `builder validate --inline <source>` does the same for a check: the factory runs as an evaluator and returns Findings.
+
+Pass a one-line source as a single-quoted argument. For several lines, use `-` and give the source on standard input through a quoted heredoc, so the shell leaves `$` and backticks alone:
+
+```
+builder execute --dry-run --inline - --name=web <<'EOF'
+import { create } from "@pbuilder/sdk/commons";
+export default (input) => {
+  create(`${input.name}.ts`, { template: "export {};\n", options: {} });
+};
+EOF
+```
+
+```
+builder validate --inline 'export default () => ({ items: [{ rule: "demo", severity: "warning", message: "demo finding", path: "a.ts" }] });'
+```
+
+- Put the CLI's own flags (`--dry-run`, `--output`, `--sdk-root`) before `--inline`; every flag after the source is read as a schematic input. `--dry-run` previews the plan and writes nothing. Preview first, then run again without it.
+- With no `schema.json`, each `--<input>=<value>` reaches the factory as a string, or as a list when the flag is repeated. No input is required and none has a default. The run warns `warn_schemaless`: expected.
+- The factory has no `files/` directory, so create files from content and read no template. An `invoke` fails, because it resolves against a throwaway Manifest that holds no schematic. Only the dialects the SDK ships are available, no author-defined one.
+- Nothing is installed or registered: no `builder sync`, no Lock, no registry, no `node_modules/@pbuilder/sdk` in the project. An inline factory is never selectable, so `builder selection` never finds it. The project's Manifest, `--manifest` and `BUILDER_MANIFEST` are neither required nor refused.
+- `validate --inline` never commits and runs none of the project's evaluators. Whatever the factory stages is discarded, and the findings, outcome and exit code are those of any evaluator (see the last section).
+- `execute_inline_source_empty` (exit 2): the source is empty. `execute_inline_conflict` (exit 2): a `<collection>:<schematic>` or `--fetch` came with `--inline`; `--inline` takes no name. A refused request starts no run and writes nothing.
+- When the factory works and its shape repeats, create the schematic (see create.md).
+
 ## Run it standalone, one per shell call
 
 Run `builder execute` standalone, **one per shell call**. Never chain it inside `&&`, `;`, a pipe, a loop or a subshell alongside other commands. A compound invocation can hide its own exit code, which breaks the recovery ladder below, and the native engine can die with a system fault inside one (Family 5 below asks about exactly this).
@@ -120,6 +147,8 @@ After a `schema.json` edit, `pbuilder-codegen` regenerates `schema.generated.ts`
 ## After a successful run
 
 `execute` prints the files it created and modified. That list, not your memory of the schematic, is the source of truth for what happened. Read it.
+
+The report also names the SDK that ran, by version and source and never by path: `SDK <version> (source: <source>)` as text, `result.sdk` (`{version, source}`) in `--output=json`. `builder validate` reports it the same way. The source is `flag`, `environment`, `manifest`, `workspace` or `global`, or `lock` for a library schematic, which runs on the SDK its Lock pins. Quote it when you report an SDK problem.
 
 When the run collides with a file that already existed, `settings.conflictPolicy` in `project-builder.json` decides the outcome. The default, `"child-wins"`, means the schematic's output overwrites what was already there. Know this before assuming a collision was silently ignored, or silently destructive.
 

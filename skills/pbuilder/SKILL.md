@@ -20,9 +20,9 @@ If no row matches, you do not need this skill.
 ## Guardrails — read before running anything
 
 These commands work today: `builder init`, `builder new schematic <name>`, `builder new collection <name>`,
-`builder execute <collection>:<schematic> --<input>=<value>`, `builder info [<collection>[:<schematic>]]`,
+`builder execute <collection>:<schematic> --<input>=<value>` or `builder execute --inline <source>` to try a factory first (use.md), `builder info [<collection>[:<schematic>]]`,
 `builder describe <collection>:<schematic>` (create.md), `builder selection shortlist --job <job>` and `builder selection dry-run <collection>:<schematic>` (choose.md),
-`builder validate [<collection>:<schematic> | <name>:]`, which Dry-Runs a schematic, or every evaluator of the Manifest and of its installed libraries, and exits 6 on an evaluation's
+`builder validate [<collection>:<schematic> | <name>: | --inline <source>]`, which Dry-Runs a schematic, or every evaluator of the Manifest and of its installed libraries, and exits 6 on an evaluation's
 `error` finding or a generator's drift, `builder add <library>` and `builder remove <library>`, which edit the Manifest's `externals` and then run `builder sync`,
 and `builder sync [--frozen]`, which resolves the Manifest's libraries and dialects, writes the Lock and runs the pending `setup` schematics of the libraries.
 A library's schematic runs as `builder execute <lib>:<schematic>` once the library is declared and synced, or without declaring it through `execute --fetch` (use.md).
