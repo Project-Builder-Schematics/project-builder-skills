@@ -86,6 +86,7 @@ The exit code names the family of the failure:
 - **4** (SDK): apply the `Fix:` line, or the `Note:` for this project's package manager. This family only surfaces after your inputs validated. A library schematic does not use the workspace SDK: it runs on the SDK its Lock pins, so look at `builder sync`, not the workspace install.
 - **5** (engine): re-run once, first checking the invocation was not inside a compound shell command (see "Run it standalone" above).
 - **6** (findings): `builder validate` found a problem; see the last section.
+- **7** (incomplete): `builder validate` ran without an `error` finding but could not check everything. The output lists each unchecked file with its cause (`not-utf8`, `unparsable`, `read-ceiling`) and, for a truncated Result, how many findings it reported out of how many. Fix or exclude the unchecked files, or narrow the scope, then re-run; a run that is incomplete never counts as a pass.
 - **130** (cancelled): someone pressed Ctrl-C; no remedy needed.
 - **1** (internal): **not your input**. Stop and report it; retrying will not help.
 
